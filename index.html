@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>متجري | قمصان رياضية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --main:#111827;
+  --blue:#2563eb;
+  --bg:#f3f4f6;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:Tahoma, sans-serif;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+}
+
+<div id="modal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center;">
+  <img id="modalImg" src="" style="max-width: 80%; max-height: 80%; border-radius: 10px;">
+</div>
+
+
+header{
+  background:var(--main);
+  color:white;
+  padding:15px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+nav a{
+  color:white;
+  margin-right:15px;
+  text-decoration:none;
+}
+
+.container{
+  max-width:1200px;
+  margin:auto;
+  padding:30px;
+}
+
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:white;
+  border-radius:10px;
+  padding:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,.05);
+  text-align:center;
+}
+
+.card img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+  border-radius:8px;
+  transition: transform 0.3s ease; 
+}
+
+.card img:hover {
+  transform: scale(1.2);
+  z-index: 10; 
+}
+
+.price{
+  color:var(--blue);
+  font-weight:bold;
+  margin:10px 0;
+}
+
+select,input{
+  width:100%;
+  padding:8px;
+  margin-bottom:8px;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  background:var(--blue);
+  border:none;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{opacity:.9}
+
+.cart{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  margin-top:40px;
+}
+
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:8px;
+}
+
+footer{
+  background:#111827;
+  color:#ccc;
+  text-align:center;
+  padding:15px;
+  margin-top:50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>متجري</h2>
+  <nav>
+    <a href="#products">المنتجات</a>
+    <a href="#cart">السلة</a>
+  </nav>
+</header>
+
+<div class="container">
+
+<!-- المنتجات -->
+<section id="products">
+  <h2>القمصان الرياضية</h2>
+  <div class="products" id="productList"></div>
+</section>
+
+<!-- السلة -->
+<section id="cart" class="cart">
+  <h2>سلة التسوق</h2>
+  <div id="cartItems"></div>
+  <strong id="total"></strong>
+</section>
+
+</div>
+
+<footer>
+© 2025 متجري – جميع الحقوق محفوظة
+</footer>
+
+<script>
+// ================= المنتجات =================
+const products = [
+  { name:"Paris Saint-Germain 2025/26 Home Shirt", image:"image-a.jpg" },
+  { name:"Morocco 2025 Away Jersey Men", image:"image-b.jpg" },
+  { name:"Puma Morocco 2025 Home Shirt", image:"image-c.jpg" },
+  { name:"Football Shirt Nike FC Barcelona 24/25 ", image:"images-d.webp" },
+  { name:"Nike Brazil 2024 Dri-FIT Stadium ", image:"images-e.jpg" },
+  { name:"Maillot Domicile Real Madrid 24/25 ", image:"images-f.jpg" },
+  { name:"Manchester City 25/26 Authentic Home Jersey ", image:"images-g.jpg" },
+  { name:"MAILLOT AC MILAN DOMICILE 2025-2026", image:"images-h.webp" },
+  { name:"Bayern Munich Home Shirt 2025 2026 Adults ", image:"imagrs-i.webp" },
+  { name:"Algeria Men's Away Jersey 2025 Green", image:"images-r.webp" }
+];
+
+// ================= السلة =================
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+const productList = document.getElementById("productList");
+
+// عرض المنتجات
+products.forEach((product,index)=>{
+  productList.innerHTML += `
+    <div class="card">
+      <img src="${product.image}">
+      <h3>${product.name}</h3>
+      <div class="price">129 درهم</div>
+
+      <select id="size-${index}">
+        <option>اختر المقاس</option>
+        <option>S</option>
+        <option>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+
+      <input type="number" id="qty-${index}" min="1" value="1">
+
+      <button onclick="addToCart(${index})">إضافة إلى السلة</button>
+    </div>
+  `;
+});
+
+// إضافة للسلة
+function addToCart(i){
+  const size = document.getElementById(`size-${i}`).value;
+  const qty = document.getElementById(`qty-${i}`).value;
+
+  if(size === "اختر المقاس"){
+    alert("يرجى اختيار المقاس");
+    return;
+  }
+
+  cart.push({
+    name: products[i].name,
+    price:129,
+    size,
+    qty
+  });
+
+  localStorage.setItem("cart",JSON.stringify(cart));
+  renderCart();
+}
+
+// حذف من السلة
+function removeItem(i){
+  cart.splice(i,1);
+  localStorage.setItem("cart",JSON.stringify(cart));
+  renderCart();
+}
+
+// عرض السلة
+function renderCart(){
+  const div = document.getElementById("cartItems");
+  const total = document.getElementById("total");
+  div.innerHTML="";
+  let sum=0;
+
+  cart.forEach((item,i)=>{
+    sum += item.price * item.qty;
+    div.innerHTML += `
+      <div class="cart-item">
+        <span>${item.name} (${item.size}) × ${item.qty}</span>
+        <button onclick="removeItem(${i})">حذف</button>
+      </div>
+    `;
+  });
+
+  total.innerText = "المجموع: " + sum + " درهم";
+}
+
+renderCart();
+</script>
+
+</body>
+</html>
